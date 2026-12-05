@@ -1,5 +1,6 @@
 ﻿import json
 from flask import Flask, request, jsonify
+from kafka import KafkaProducer
 
 app = Flask(__name__)
 try:
@@ -15,6 +16,11 @@ def get_message_service():
         from service.message_service import MessageService
         _message_service = MessageService()
     return _message_service
+
+producer = KafkaProducer(
+        bootstrap_servers=['localhost:9092'],
+        value_serializer=lambda v: json.dumps(v).encode('utf-8')
+    )
 
 @app.route("/v1/ds/message/", methods=["POST"])
 def handle_message():
@@ -48,6 +54,12 @@ def handle_message():
 
     service = get_message_service()
     result = service.process_message(message)
+    print("Result:", result, flush=True)
+    serialized_result = result.model_dump_json()
+
+    #Send the serialized result to the kafka topic
+    producer.send('expense_service', serialized_result)
+
     if result is None:
         return jsonify({"status": "ignored", "message": "Not a recognized bank SMS"}), 200
 

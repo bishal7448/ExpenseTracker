@@ -1,10 +1,10 @@
 # AuthService
 
-![Java](https://img.shields.io/badge/Java-21-E76F00?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4.3-6DB33F?style=flat-square&logo=springboot&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-authservice-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Port](https://img.shields.io/badge/port-9898-6366F1?style=flat-square)
+![Java](../.github/badges/java-21.svg)
+![Spring Boot](../.github/badges/spring-boot-3-4-3.svg)
+![Spring Security](../.github/badges/spring-security-jwt.svg)
+![MySQL](../.github/badges/mysql-authservice.svg)
+![Port](../.github/badges/port-9898.svg)
 
 Handles sign-up and login for [Expense Tracker](../README.md). It stores login details, issues tokens, and tells the other services about new users through Kafka.
 

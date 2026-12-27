@@ -1,11 +1,11 @@
 # DsService
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1.x-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
-![Gemini](https://img.shields.io/badge/Google-Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
-![Kafka](https://img.shields.io/badge/Kafka-producer-231F20?style=flat-square&logo=apachekafka&logoColor=white)
-![Port](https://img.shields.io/badge/port-8080-6366F1?style=flat-square)
+![Python](../.github/badges/python-3-11.svg)
+![Flask](../.github/badges/flask-3-1.svg)
+![LangChain](../.github/badges/langchain-1-x.svg)
+![Gemini](../.github/badges/google-gemini.svg)
+![Kafka](../.github/badges/kafka-producer.svg)
+![Port](../.github/badges/port-8080.svg)
 
 The data science service of [Expense Tracker](../README.md). It reads the text of a bank SMS, asks Google Gemini to pick out the expense details, and publishes the result to Kafka.
 

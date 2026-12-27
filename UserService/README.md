@@ -1,10 +1,10 @@
 # UserService
 
-![Java](https://img.shields.io/badge/Java-21-E76F00?style=flat-square&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
-![Kafka](https://img.shields.io/badge/Kafka-consumer-231F20?style=flat-square&logo=apachekafka&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-userservice-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Port](https://img.shields.io/badge/port-9810-6366F1?style=flat-square)
+![Java](../.github/badges/java-21.svg)
+![Spring Boot](../.github/badges/spring-boot-4-1-1.svg)
+![Kafka](../.github/badges/kafka-consumer.svg)
+![MySQL](../.github/badges/mysql-userservice.svg)
+![Port](../.github/badges/port-9810.svg)
 
 Stores user profiles for [Expense Tracker](../README.md): name, email, phone number and profile picture. It never sees passwords; those stay in [AuthService](../AuthService/README.md).
 

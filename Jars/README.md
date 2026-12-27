@@ -1,9 +1,9 @@
 # Jars
 
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Kafka](https://img.shields.io/badge/Kafka-Confluent_7.4.4-231F20?style=flat-square&logo=apachekafka&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.3.0-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Kong](https://img.shields.io/badge/Kong-Gateway-003459?style=flat-square&logo=kong&logoColor=white)
+![Docker](../.github/badges/docker-compose.svg)
+![Kafka](../.github/badges/kafka-confluent-7-4-4.svg)
+![MySQL](../.github/badges/mysql-8-3-0.svg)
+![Kong](../.github/badges/kong-gateway.svg)
 
 Everything needed to run [Expense Tracker](../README.md) with Docker: Kafka, MySQL, the Kong gateway, and ready-built jars for two services.
 

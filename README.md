@@ -4,15 +4,15 @@
 
 **Turn a bank SMS into a saved expense, using small services that talk through Apache Kafka.**
 
-![Java](https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4_%7C_4.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Kafka](https://img.shields.io/badge/Apache_Kafka-events-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.3-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Kong](https://img.shields.io/badge/Kong-Gateway-003459?style=for-the-badge&logo=kong&logoColor=white)
+![Java](.github/badges/java-21.svg)
+![Spring Boot](.github/badges/spring-boot-3-4-4-x.svg)
+![Python](.github/badges/python-3-11.svg)
+![Kafka](.github/badges/apache-kafka-events.svg)
+![MySQL](.github/badges/mysql-8-3.svg)
+![Docker](.github/badges/docker-compose.svg)
+![Kong](.github/badges/kong-gateway.svg)
 
-[Website](https://bishal7448.github.io/ExpenseTracker/) · [Architecture](#architecture) · [Services](#services) · [Quick start](#quick-start) · [Try it](#try-it) · [Project status](#project-status) · [Docs](#documentation)
+[Website](https://bishal7448.github.io/ExpenseTracker) · [Architecture](#architecture) · [Services](#services) · [Quick start](#quick-start) · [Try it](#try-it) · [Project status](#project-status) · [Docs](#documentation)
 
 </div>
 

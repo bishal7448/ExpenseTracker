@@ -1,157 +1,330 @@
-# Expense Tracker App - Global Microservices Platform
+<div align="center">
 
-Welcome to the **Expense Tracker App** root repository. This project is a enterprise-grade, distributed microservices platform designed for high-scalability expense management, financial ledger tracking, role-based authorization, and dynamic templatized analytics reporting.
+# Expense Tracker
 
----
+**Turn a bank SMS into a saved expense, using small services that talk through Apache Kafka.**
 
-## 1. Global Repository Structure
+![Java](https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4_%7C_4.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Kafka](https://img.shields.io/badge/Apache_Kafka-events-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.3-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Kong](https://img.shields.io/badge/Kong-Gateway-003459?style=for-the-badge&logo=kong&logoColor=white)
 
-```
-ExpenseTracker/
-├── Doc/                                    # Global Platform Documentation & Architecture Diagrams
-│   ├── Doc_Index.md                        # Master Documentation Index & Developer Mapping Guide
-│   ├── PRD_AuthService.md                  # Product Requirements Document for AuthService
-│   ├── Auth_Architecture.md                # Authentication & Authorization Architectural Blueprint
-│   ├── JWT_Authentication_LLD.md           # Low-Level Design, Sequence Diagrams & Filter Flows
-│   └── Database_Architecture_SQL_vs_NoSQL.md # Polyglot Persistence Strategy (SQL vs NoSQL)
-├── AuthService/                            # Microservice: Centralized Auth, JWT & User Management
-│   ├── README.md                           # AuthService local build & configuration guide
-│   └── ...                                 # AuthService codebase & local specs
-└── README.md                               # Global Platform Overview (This File)
-```
+[Architecture](#architecture) · [Services](#services) · [Quick start](#quick-start) · [Try it](#try-it) · [Project status](#project-status) · [Docs](#documentation)
 
-> [!NOTE]
-> **Documentation Scope**: The `Doc/` folder in the root directory contains **global platform documentation**, system-wide architecture blueprints, database strategies, and cross-service sequence flows. Each microservice (such as [`AuthService`](file:///g:/My%20Drive/Projects/ExpenseTracker/AuthService/README.md)) contains its own service-specific `README.md` and configuration files.
+</div>
 
 ---
 
-## 2. High-Level Design (HLD) — How Everything Connects
+## What it does
 
-The Expense Tracker platform is split into small, focused **microservices** that talk to each other in two ways:
-- **Direct (Synchronous) via HTTP**: Used when an immediate answer is needed (like checking if a user is logged in).
-- **Event-Based (Asynchronous) via Apache Kafka**: Used to broadcast updates so services stay decoupled and don't have to wait on each other.
+Banks send an SMS every time you spend money. Expense Tracker reads that message, uses an AI model to pull out the **amount**, **merchant** and **currency**, and passes the result on to be stored as an expense.
+
+The work is split into four backend services. Each one has a single job and its own database, and they share updates by publishing events to Kafka instead of calling each other directly.
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    Client([Client App<br/>Web / Mobile]) <-->|1. HTTP Request & Response| Gateway[API Gateway<br/>Single Entry Door]
+    Client(["Client<br/>Postman, web or mobile"]):::client
+    Kong{{"Kong API Gateway<br/>:8005"}}:::gateway
 
-    Gateway -->|2a. Ask: Is this user allowed?| Auth[Auth Service<br/>Java / Spring Boot]
-    Auth -->|2b. Reply: Yes + userId| Gateway
-    Auth <-->|Read & Write<br/>users, roles, tokens, users_roles| AuthDB[(authService DB<br/>MySQL)]
+    subgraph Publishers["Publish events"]
+        Auth["AuthService<br/>Spring Boot :9898"]:::java
+        Ds["DsService<br/>Flask + LangChain :8080"]:::python
+    end
 
-    Gateway -->|3. Forward request + userId| DS[dsService<br/>Python / AI / LangChain]
+    Kafka[["Apache Kafka<br/>:9092"]]:::kafka
 
-    Auth -->|4a. Publish 'userDetails' event| Kafka((Apache Kafka<br/>Event Message Bus))
-    DS -->|4b. Publish processed expense event| Kafka
+    subgraph Readers["Read events"]
+        User["UserService<br/>Spring Boot :9810"]:::java
+        Ledger["LedgerService<br/>Spring Boot :9820"]:::java
+        Template["Templatisation service"]:::planned
+    end
 
-    Kafka -->|5a. Deliver 'userDetails'| UserSvc[User Service<br/>Java]
-    UserSvc -->|Save user profile| UserDB[(userService DB<br/>MySQL)]
+    AuthDB[("authservice")]:::database
+    Gemini(["Google Gemini"]):::external
+    UserDB[("userservice")]:::database
+    LedgerDB[("expenseservice")]:::database
 
-    Kafka -->|5b. Deliver event| TemplateSvc[templatisationService<br/>Template Engine]
-    Kafka -->|5c. Deliver event| LedgerSvc[ledgerService<br/>Financial Ledger]
-    LedgerSvc -->|Save expense records| ExpenseDB[(expenseService DB)]
+    Client --> Kong
+    Kong -->|"getUser"| User
+    Kong -->|"signup"| Auth
+    Client -->|"bank SMS"| Ds
+
+    Auth --- AuthDB
+    Auth ==>|"user_service"| Kafka
+    Ds ==>|"expense_service"| Kafka
+    Ds <-->|"extract fields"| Gemini
+
+    Kafka ==>|"user_service"| User
+    Kafka ==>|"expense_service"| Ledger
+    Kafka -.-> Template
+
+    User --- UserDB
+    Ledger --- LedgerDB
+
+    classDef client fill:#6366F1,stroke:#4338CA,color:#FFFFFF,stroke-width:2px
+    classDef gateway fill:#F59E0B,stroke:#B45309,color:#1F2937,stroke-width:2px
+    classDef java fill:#059669,stroke:#065F46,color:#FFFFFF,stroke-width:2px
+    classDef python fill:#2563EB,stroke:#1E3A8A,color:#FFFFFF,stroke-width:2px
+    classDef kafka fill:#DB2777,stroke:#831843,color:#FFFFFF,stroke-width:2px
+    classDef database fill:#0E7490,stroke:#164E63,color:#FFFFFF,stroke-width:2px
+    classDef external fill:#7C3AED,stroke:#4C1D95,color:#FFFFFF,stroke-width:2px
+    classDef planned fill:#E5E7EB,stroke:#6B7280,color:#374151,stroke-width:2px,stroke-dasharray:5 5
+```
+
+**How to read it**
+
+| Colour | Meaning | Colour | Meaning |
+| :--- | :--- | :--- | :--- |
+| 🟣 Indigo | Client | 🌸 Pink | Kafka |
+| 🟠 Amber | API gateway | 🌊 Teal | MySQL database |
+| 🟢 Green | Java service | 🔮 Violet | External AI service |
+| 🔵 Blue | Python service | ⬜ Grey, dashed | Planned, not built yet |
+
+Thin arrows are HTTP calls. **Thick arrows are Kafka events**, labelled with the topic name.
+
+### A new user signs up
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Client
+    participant A as AuthService
+    participant K as Kafka
+    participant U as UserService
+
+    rect rgba(16, 185, 129, 0.18)
+        note over C,A: Synchronous (HTTP)
+        C->>A: POST /auth/v1/signup
+        A->>A: Hash password, save login
+        A->>K: Publish to user_service
+        A-->>C: Access token + refresh token
+    end
+    rect rgba(219, 39, 119, 0.18)
+        note over K,U: Asynchronous (event)
+        K->>U: Deliver user details
+        U->>U: Create or update profile
+    end
+```
+
+### A bank SMS becomes an expense
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Client
+    participant D as DsService
+    participant G as Gemini
+    participant K as Kafka
+    participant L as LedgerService
+
+    rect rgba(37, 99, 235, 0.18)
+        note over C,G: Read the message
+        C->>D: POST /v1/ds/message/
+        D->>D: Does it look like a bank SMS?
+        D->>G: Extract amount, merchant, currency
+        G-->>D: Structured result
+    end
+    rect rgba(219, 39, 119, 0.18)
+        note over D,L: Share the result
+        D->>K: Publish to expense_service
+        D-->>C: Extracted expense (JSON)
+        K->>L: Deliver expense
+        L->>L: Save to expenseservice
+    end
+```
+
+> [!NOTE]
+> The last two steps are the intended design. LedgerService does not receive events yet; see [Project status](#project-status).
+
+---
+
+## Services
+
+| Service | Job | Tech | Port | Database |
+| :--- | :--- | :--- | :---: | :--- |
+| [**AuthService**](AuthService/README.md) | Sign-up, login, JWT access tokens and refresh tokens | Java 21, Spring Boot 3.4.3 | `9898` | `authservice` |
+| [**UserService**](UserService/README.md) | Stores user profiles, kept in sync from Kafka | Java 21, Spring Boot 4.1.1 | `9810` | `userservice` |
+| [**DsService**](DsService/README.md) | Extracts expense details from bank SMS text with AI | Python 3.11, Flask, LangChain, Gemini | `8080` | None |
+| [**LedgerService**](LedgerService/README.md) | Stores expenses and lists them per user | Java 21, Spring Boot 4.2.0 | `9820` | `expenseservice` |
+
+### Kafka topics
+
+| Topic | Published by | Read by | Carries |
+| :--- | :--- | :--- | :--- |
+| `user_service` | AuthService | UserService | `user_id`, `first_name`, `last_name`, `email`, `phone_number` |
+| `expense_service` | DsService | LedgerService | `amount`, `merchant`, `currency` |
+
+---
+
+## Repository structure
+
+```text
+ExpenseTracker/
+├── AuthService/      Login, sign-up and tokens (Java)
+├── UserService/      User profiles (Java)
+├── LedgerService/    Expense storage (Java)
+├── DsService/        AI message reader (Python)
+├── Jars/             Docker, Kafka, MySQL and Kong setup, plus built jars
+├── Doc/              Design documents, PRD and the README update guide
+└── README.md         You are here
+```
+
+Every folder has its own README with setup steps and details.
+
+---
+
+## Quick start
+
+This runs Kafka and MySQL in Docker, and the services directly on your machine. The commands are for PowerShell.
+
+### 1. Install the tools
+
+- JDK 21
+- Python 3.11
+- Docker Desktop with Compose 2.24 or newer
+- A [Gemini API key](https://aistudio.google.com/apikey), only needed for DsService
+
+### 2. Clone the project
+
+```powershell
+git clone https://github.com/bishal7448/ExpenseTracker.git
+```
+
+```powershell
+cd ExpenseTracker
+```
+
+### 3. Start Kafka and MySQL
+
+The Compose file needs three small local files first: `.env`, `init.sql` and `docker-compose.override.yaml`. Copy them from [Jars: first-time setup](Jars/README.md#first-time-setup), then run:
+
+```powershell
+cd Jars; docker compose up -d zookeeper kafka mysql; cd ..
+```
+
+### 4. Start the services
+
+Open a **new terminal in the project root for each service**. In every Java terminal, set these first, using the MySQL root password you put in `.env`:
+
+```powershell
+$env:MYSQL_HOST = "localhost"
+$env:SPRING_DATASOURCE_PASSWORD = "<your MySQL root password>"
+$env:SPRING_KAFKA_BOOTSTRAP_SERVERS = "localhost:9092"
+```
+
+Then start one service per terminal:
+
+| Service | Command |
+| :--- | :--- |
+| AuthService | `cd AuthService; .\gradlew.bat :app:bootRun` |
+| UserService | `cd UserService; .\gradlew.bat bootRun` |
+| LedgerService | `cd LedgerService; .\gradlew.bat bootRun` |
+| DsService | Follow the [DsService setup](DsService/README.md#setup), then `python __init__.py` from `DsService/src/app` |
+
+<details>
+<summary><b>Using macOS or Linux?</b></summary>
+
+<br/>
+
+Use `export NAME=value` in place of `$env:NAME = "value"`, and `./gradlew` in place of `.\gradlew.bat`:
+
+```bash
+export MYSQL_HOST=localhost
+export SPRING_DATASOURCE_PASSWORD='<your MySQL root password>'
+export SPRING_KAFKA_BOOTSTRAP_SERVERS=localhost:9092
+cd AuthService && ./gradlew :app:bootRun
+```
+
+</details>
+
+---
+
+## Try it
+
+Send these from Postman or any HTTP client.
+
+**1. Create a user** with `POST http://localhost:9898/auth/v1/signup`
+
+```json
+{
+  "username": "john_doe",
+  "password": "Password123!",
+  "first_name": "John",
+  "last_name": "Doe",
+  "email": "john@example.com",
+  "phone_number": 9876543210
+}
+```
+
+You get back an `accessToken` and a refresh `token`. UserService then saves the profile from the Kafka event.
+
+**2. Send a bank SMS** with `POST http://localhost:8080/v1/ds/message/`
+
+```json
+{
+  "message": "Your card was debited INR 500 at Amazon"
+}
+```
+
+You get back the extracted expense, for example:
+
+```json
+{
+  "amount": "500",
+  "currency": "INR",
+  "merchant": "Amazon"
+}
 ```
 
 ---
 
-### 2.1 Beginner's Guide: Who Does What?
+## Project status
 
-Think of the system like a restaurant:
-- **Client App**: The customer placing an order (sending an HTTP request).
-- **API Gateway**: The front desk / receptionist. Every request enters here first—clients never talk directly to internal services.
-- **Auth Service (Java)**: The security guard. Checks who you are, verifies if you have permission, and attaches your `userId` badge so other services know who you are.
-  - **`authService DB` (MySQL)**: Stores login credentials and permissions (`users`, `roles`, `tokens`, `users_roles`).
-- **`dsService` (Python / AI / LangChain)**: The smart data processor. Takes the request (with your `userId`), uses Python/AI to extract or analyze expense data, and drops the result onto Kafka.
-- **Apache Kafka (Message Broker)**: The central conveyor belt / post office. Instead of services calling each other directly and getting stuck waiting, producers drop messages ("events") onto Kafka, and interested services pick them up automatically.
-- **User Service (Java)**: Listens to Kafka for new/updated `userDetails` from `Auth Service` and stores user profile info in **`userService DB` (MySQL)**.
-- **`templatisationService`**: Listens to Kafka events to format and apply dynamic templates/rules.
-- **`ledgerService`**: Listens to Kafka for processed expense events and saves the final financial transactions into **`expenseService DB`**.
+| Part | Status | Notes |
+| :--- | :---: | :--- |
+| Sign-up, login, refresh token | ✅ Built | [AuthService](AuthService/README.md) |
+| Profile sync over Kafka | ✅ Built | [UserService](UserService/README.md) |
+| AI extraction from bank SMS | ✅ Built | [DsService](DsService/README.md) |
+| Saving expenses from Kafka | 🚧 In progress | The listener is written but not active yet. See [LedgerService](LedgerService/README.md#known-limitations) |
+| Kong API gateway | 🚧 In progress | Only two routes, and the config needs fixes. See [Jars](Jars/README.md#known-limitations) |
+| Token check at the gateway | 📋 Planned | UserService, LedgerService and DsService currently accept requests without a token |
+| Linking an expense to a user | 📋 Planned | The expense event does not carry a `user_id` yet |
+| Templatisation service | 📋 Planned | Described in the [design docs](Doc/README.md) |
+| Client app | 📋 Planned | Use Postman for now |
 
-> [!TIP]
-> **Why does each service have its own database?**
-> In microservices, each service owns its own data (`authService DB`, `userService DB`, `expenseService DB`). Services never reach into another service's database directly—they share updates through **API calls** or **Kafka events**.
-
----
-
-### 2.2 Step-by-Step: How Data Flows Through the System
-
-#### Flow A: When a User Makes a Request (e.g., Adding/Analyzing an Expense)
-1. **Client → API Gateway**: The user's app sends a request to the **API Gateway**.
-2. **API Gateway → Auth Service**: The Gateway asks **Auth Service**: *"Is this user authenticated and allowed to make this request?"*
-3. **Auth Service → API Gateway**: **Auth Service** checks `authService DB`, confirms the user is valid, and sends back the result along with the user's **`userId`**.
-4. **API Gateway → `dsService`**: Now that the request is verified, the Gateway embeds the **`userId`** and forwards the request to **`dsService`**.
-5. **`dsService` → Kafka**: **`dsService`** processes the data (using Python / AI / LangChain) and publishes the result as an event to **Kafka**.
-6. **Kafka → `ledgerService` & `templatisationService`**: **Kafka** delivers the event to **`ledgerService`** (which saves the expense in `expenseService DB`) and **`templatisationService`**.
-
-#### Flow B: When a New User Registers (Syncing User Data)
-1. **Auth Service → `authService DB`**: **Auth Service** saves the new user's login info in `authService DB`.
-2. **Auth Service → Kafka**: **Auth Service** publishes a `userDetails` event to **Kafka**.
-3. **Kafka → User Service**: **User Service** consumes that `userDetails` event from **Kafka** and stores the user's profile in **`userService DB`**.
+> [!WARNING]
+> This is a learning project and is not ready for production. For example, the JWT signing key is stored in the source code. Each service README lists its own known limitations.
 
 ---
 
-### 2.3 All Service Connections at a Glance
+## Documentation
 
-| From | To | How They Connect | What Passes Through | Why This Connection Exists |
-| :--- | :--- | :--- | :--- | :--- |
-| **Client App** | **API Gateway** | HTTP / HTTPS | User requests & responses | Keeps internal services hidden behind one safe entry point. |
-| **API Gateway** | **Auth Service** | HTTP (Sync) | Incoming request / token | Verifies identity and checks permissions before allowing access. |
-| **Auth Service** | **API Gateway** | HTTP Response | Auth result + `userId` | Tells the Gateway who the user is so it can pass `userId` forward. |
-| **Auth Service** | **`authService DB`** | SQL (MySQL) | `users`, `roles`, `tokens`, `users_roles` | Stores and reads login credentials, roles, and active tokens. |
-| **API Gateway** | **`dsService`** | HTTP (Sync) | Request + embedded `userId` | Sends verified user requests to the AI/Python service for processing. |
-| **Auth Service** | **Apache Kafka** | Event (Async) | `userDetails` event | Notifies other services whenever a user is created or updated. |
-| **`dsService`** | **Apache Kafka** | Event (Async) | Processed expense event | Broadcasts AI-processed data without waiting for consumers to finish. |
-| **Apache Kafka** | **User Service** | Event (Async) | `userDetails` event | Delivers user details so User Service can stay in sync. |
-| **User Service** | **`userService DB`** | SQL (MySQL) | User profile records | Persists user profile data separately from auth credentials. |
-| **Apache Kafka** | **`templatisationService`** | Event (Async) | Expense / user events | Triggers template rendering and rule evaluation. |
-| **Apache Kafka** | **`ledgerService`** | Event (Async) | Processed expense events | Delivers expense data to be recorded in the financial ledger. |
-| **`ledgerService`** | **`expenseService DB`** | Database Query | Financial ledger records | Permanently stores user expenses and transaction history. |
+| Read this | When you want to |
+| :--- | :--- |
+| [Doc/README.md](Doc/README.md) | Find the design documents and see how they differ from the current code |
+| [Doc/README_Update_Guide.md](Doc/README_Update_Guide.md) | Update these READMEs after adding a service, endpoint, topic or diagram |
+| [Jars/README.md](Jars/README.md) | Run things with Docker, or set up Kong |
 
 ---
 
-## 3. Global Developer Documentation & Requirements Mapping
+## Contributing
 
-All core technical specifications, low-level design sequence diagrams, and requirements are organized into the root [`Doc/`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/Doc_Index.md) directory:
-
-| Architecture Area | File Link | Summary & Developer Mapping | Source / External Reference |
-| :--- | :--- | :--- | :--- |
-| **Master Index** | [`Doc/Doc_Index.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/Doc_Index.md) | Centralized developer guide mapping all architecture specs, diagrams, and domain models. | Root Documentation Map |
-| **AuthService PRD** | [`Doc/PRD_AuthService.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/PRD_AuthService.md) | Comprehensive functional/non-functional requirements, user registration, JWT generation, and token lifecycle. | [Notion AuthService PRD](https://app.notion.com/p/Expense-Tracker-App-3b3f14429b7c80eeb3b4f34ee0882991?source=copy_link) |
-| **Auth & Security Architecture** | [`Doc/Auth_Architecture.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/Auth_Architecture.md) | Spring Security filters (`JWTAuthFilter`), `SecurityConfig`, `JWTService`, `UserDetailsServiceImpl`, `AuthenticationManager`. | [Excalidraw Auth Diagram](https://excalidraw.com/#json=Rs2pOoTxA7eUNRKviOhXH,MmcS5MI9bOGwhlONoULlgA) |
-| **JWT LLD & Sequence Diagram** | [`Doc/JWT_Authentication_LLD.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/JWT_Authentication_LLD.md) | Step-by-step sequence diagrams for login, request interception, token refresh rotation, and Templatization integration ($p_1$ placeholders). | [Excalidraw JWT LLD Diagram](https://excalidraw.com/#json=jf5EorV2iGUKGhuqwND4C,UYUXW1P3Gv3OGs54gWtF8w) |
-| **Database Architecture** | [`Doc/Database_Architecture_SQL_vs_NoSQL.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/Database_Architecture_SQL_vs_NoSQL.md) | Polyglot persistence selection rules comparing SQL (Auth & Ledger transactions) vs NoSQL (Redis token cache & MongoDB templates). | [Excalidraw SQL vs NoSQL Diagram](https://excalidraw.com/#json=Sce7Y7J3r-nrsXQ4sn4dq,bw9J63EjGK6PT2jGwGRhFA) |
+1. Create a branch from `main`, for example `git checkout -b ledger-fix`.
+2. Make your change.
+3. Update the matching README. The [update guide](Doc/README_Update_Guide.md) shows which one.
+4. Open a pull request into `main`.
 
 ---
 
-## 4. Key Security & Microservice Concepts
+<div align="center">
 
-1. **Stateless JWT Authentication**:
-   - Access tokens are signed, short-lived (15 minutes), and verified statelessly by downstream microservices using public key / shared secret verification.
-   - Intercepted by `JWTAuthFilter` before requests hit controllers.
-2. **Refresh Token Rotation**:
-   - Persistent long-lived refresh tokens stored securely in SQL database / Redis cache.
-   - Rotated upon usage to mitigate replay attacks.
-3. **Templatization & Dynamic Placeholder Binding**:
-   - Downstream services evaluate spending categories dynamically:
-     - `p1 -> Risk`: High budget variance.
-     - `p1 -> Stable`: Within budget thresholds.
-     - `p1 -> Not at all`: No financial activity detected.
-4. **Database Selection Strategy**:
-   - **SQL (PostgreSQL/MySQL)**: Used for `AuthService` user accounts/roles and financial ledgers where ACID compliance is mandatory.
-   - **NoSQL (Redis/MongoDB)**: Used for session/token blacklists (Redis) and schemaless document templates (MongoDB).
+Made by [bishal7448](https://github.com/bishal7448)
 
----
-
-## 5. Developer Onboarding & Quickstart
-
-To work on microservices within this platform:
-1. Review the master documentation index in [`Doc/Doc_Index.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/Doc_Index.md).
-2. For service-specific setup, navigate into the respective service directory:
-   - [`AuthService`](file:///g:/My%20Drive/Projects/ExpenseTracker/AuthService/README.md) - Follow local instructions in `AuthService/README.md`.
-3. Ensure local environment variables (database URIs, JWT secret keys, Redis hosts) are configured prior to starting services.
-
----
-
-## 6. Guidelines for Contributing Documentation
-- **Global / Cross-Cutting Changes**: Create or update documents inside `Doc/` and update [`README.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/README.md) and [`Doc/Doc_Index.md`](file:///g:/My%20Drive/Projects/ExpenseTracker/Doc/Doc_Index.md).
-- **Service-Specific Changes**: Keep modifications within the microservice's directory (e.g. `AuthService/`). Do not clutter global docs with service internal implementation logs.
+</div>

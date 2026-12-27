@@ -12,7 +12,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Kong](https://img.shields.io/badge/Kong-Gateway-003459?style=for-the-badge&logo=kong&logoColor=white)
 
-[Architecture](#architecture) · [Services](#services) · [Quick start](#quick-start) · [Try it](#try-it) · [Project status](#project-status) · [Docs](#documentation)
+[Website](https://bishal7448.github.io/ExpenseTracker/) · [Architecture](#architecture) · [Services](#services) · [Quick start](#quick-start) · [Try it](#try-it) · [Project status](#project-status) · [Docs](#documentation)
 
 </div>
 

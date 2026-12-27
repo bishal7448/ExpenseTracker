@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense Tracker</title><meta name="description" content="Microservices that turn a bank SMS into a structured expense using Spring Boot, Flask, Google Gemini and Apache Kafka.">
+<meta property="og:title" content="Expense Tracker"><meta property="og:description" content="Microservices that turn a bank SMS into a structured expense using Spring Boot, Flask, Google Gemini and Apache Kafka."><meta property="og:type" content="website"><meta property="og:url" content="https://bishal7448.github.io/ExpenseTracker/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a6b45'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffe14d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap">
+<style>:root{--a:#0a6b45;--ai:#fff;--b:#ffe14d;--bi:#1f2a00;--ink:#0b2419;--tint:#ecf7f1;--f:"Outfit"}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 var(--f),system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:0 auto;padding:0 22px}
+.hero{background:var(--a);color:var(--ai);padding:26px 0 60px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-weight:600}
+nav a{color:inherit;padding:10px 0}nav div{display:flex;gap:22px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;margin-top:36px}
+h1{font-size:clamp(36px,5vw,54px);line-height:1.05;margin:0 0 18px;font-weight:800;text-wrap:balance}
+.top>div:first-child>p{font-size:19px;max-width:34em;margin:0 0 26px}
+.btn{display:inline-block;background:var(--b);color:var(--bi);border:0;border-radius:8px;padding:12px 20px;min-height:46px;font:700 16px var(--f),sans-serif;text-decoration:none;cursor:pointer}
+.btn.o{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.fig{background:#fff;color:var(--ink);border-radius:14px;padding:22px}
+section{padding:64px 0}section.t{background:var(--tint)}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 26px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;line-height:1.25}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:30px 36px}.g p{margin:0}
+ol.g{list-style:none;padding:0;margin:0;counter-reset:s}ol.g li{border-top:4px solid var(--a);padding-top:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid #0002;vertical-align:top}
+.scroll{overflow-x:auto}
+pre{background:var(--ink);color:#fff;border-radius:10px;padding:18px 20px;overflow-x:auto;font:15px/1.7 ui-monospace,Consolas,monospace;margin:0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+label{font-weight:600;display:block;font-size:15px}input,textarea,select{font:16px var(--f),sans-serif;width:100%;padding:10px 12px;border:1.5px solid #0004;border-radius:8px;background:#fff;color:inherit}input[type=range]{padding:0;height:32px;accent-color:var(--a)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.note{font-size:15px;opacity:.8;margin:14px 0 0}
+footer{background:var(--ink);color:#fff;padding:36px 0}footer a{color:#fff}footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:22px}section{padding:46px 0}.fig{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.ex button{min-height:44px;border:1.5px solid #0a6b45;border-radius:22px;background:#fff;color:#0a6b45;font:600 15px var(--f),sans-serif;padding:0 16px;cursor:pointer}.st{display:grid;grid-template-columns:18px minmax(0,1fr);gap:14px;padding-bottom:16px;position:relative}.st:before{content:"";width:18px;height:18px;border-radius:50%;background:#0a6b45;margin-top:4px}.st:not(:last-child):after{content:"";position:absolute;left:8px;top:22px;bottom:-4px;width:2px;background:#0a6b45}.st.x:before{background:#b3261e}.st b{display:block}.st code{display:block;background:#ecf7f1;border-radius:6px;padding:8px 10px;margin-top:6px;white-space:pre-wrap}#flow{min-height:250px}</style></head><body>
+<header class="hero"><div class="w"><nav><span>Expense Tracker</span><div><a href="https://github.com/bishal7448/ExpenseTracker">GitHub</a></div></nav>
+<div class="top"><div><h1>Your bank texts you. This writes it down.</h1><p>Expense Tracker reads a bank SMS, uses AI to pull out the amount, merchant and currency, and publishes the result as an event for other services.</p><a class="btn" href="https://github.com/bishal7448/ExpenseTracker">View the code</a></div><div class="fig"><label for="m">Bank SMS</label><textarea id="m" rows="2">Your card was debited INR 500 at Amazon</textarea><div class="ex"><button data-m="Your card was debited INR 500 at Amazon">Amazon</button><button data-m="USD 12.50 spent on your bank card at Blue Tokai Coffee">Coffee</button><button data-m="Your parcel will arrive tomorrow">Not a bank SMS</button></div><div id="flow"></div><p class="note">Simple pattern matching stands in for Google Gemini here, so nothing you type leaves this page.</p></div></div></div></header>
+<main><section class=""><div class="w"><h2>Four services, one job each</h2><div class="scroll"><table><thead><tr><th>Service</th><th>Job</th><th>Built with</th><th>Port</th></tr></thead><tbody><tr><td><b>AuthService</b></td><td>Sign-up, login, access and refresh tokens</td><td>Java 21, Spring Boot</td><td>9898</td></tr><tr><td><b>UserService</b></td><td>User profiles, kept in sync from Kafka</td><td>Java 21, Spring Boot</td><td>9810</td></tr><tr><td><b>DsService</b></td><td>Reads bank SMS text with AI</td><td>Python, Flask, LangChain, Gemini</td><td>8080</td></tr><tr><td><b>LedgerService</b></td><td>Stores expenses and lists them per user</td><td>Java 21, Spring Boot</td><td>9820</td></tr></tbody></table></div></div></section><section class="t"><div class="w"><h2>Services talk through events</h2><ol class="g"><li><h3>A user signs up</h3><p>AuthService saves the login and publishes to <code>user_service</code>. UserService picks it up and creates the profile.</p></li><li><h3>A bank SMS arrives</h3><p>DsService checks that it looks like a bank message, extracts the fields, and publishes to <code>expense_service</code>.</p></li><li><h3>The expense is stored</h3><p>LedgerService is written to save each expense in its own database. This listener is not switched on yet.</p></li></ol></div></section><section class=""><div class="w"><h2>What works today</h2><div class="g"><div><h3>Working</h3><p>Sign-up, login, refresh tokens, profile sync over Kafka, and AI extraction from bank SMS.</p></div><div><h3>In progress</h3><p>Saving expenses from Kafka, and routing through the Kong API gateway.</p></div><div><h3>Planned</h3><p>Token checks at the gateway, linking expenses to users, and a client app.</p></div></div><p class="note">This is a learning project and is not ready for production. The <a href="https://github.com/bishal7448/ExpenseTracker#quick-start">quick start</a> walks through running Kafka, MySQL and every service.</p></div></section></main>
+<footer><div class="w"><span>Built by <a href="https://github.com/bishal7448">Bishal Saha</a></span><a href="https://github.com/bishal7448/ExpenseTracker">github.com/bishal7448/ExpenseTracker</a></div></footer>
+<script>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const m=$('#m'),st=(t,c,x)=>`<div class="st ${x||''}"><div><b>${t}</b>${c}</div></div>`;
+const go=()=>{const s=m.value,w=(s.match(/\b(bank|card|debit|spent)\b/i)||[])[0];let h;if(!w)h=st('Ignored','No bank words found, so the message stops here.','x');else{const a=s.match(/(INR|USD|EUR|GBP|Rs\.?|₹|\$)\s*([\d,]+(?:\.\d+)?)/i),k=s.match(/\b(?:at|to)\s+([A-Z][\w&' ]*?)(?=\s+on\b|[.,]|$)/),cur=a?({'₹':'INR','$':'USD'}[a[1]]||(/^rs/i.test(a[1])?'INR':a[1].toUpperCase())):null,o={amount:a?a[2].replace(/,/g,''):null,merchant:k?k[1].trim():null,currency:cur};
+h=st('Looks like a bank SMS',`Matched the word “${esc(w)}”.`)+st('Fields extracted',`<code>${esc(JSON.stringify(o))}</code>`)+st('Event published','<code>topic: expense_service</code>')}$('#flow').innerHTML=h};
+m.addEventListener('input',go);$$('.ex button').forEach(b=>b.addEventListener('click',()=>{m.value=b.dataset.m;go()}));go();
+}</script></body></html>
